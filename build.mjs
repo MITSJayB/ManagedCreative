@@ -225,3 +225,18 @@ copyFileSync('src/site.css', 'public/assets/site.css');
 copyFileSync('src/contact.js', 'public/assets/contact.js');
 writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter((p) => !p.noindex).map((p) => `<url><loc>${ORIGIN}${p.path}</loc></url>`).join('')}</urlset>\n`);
 console.log(pages.length, 'pages');
+
+// Seasonal snow: snow.js itself only runs from 1 Dec to 6 Jan, so this can stay in place.
+{
+  const fsx = await import('node:fs');
+  const px = await import('node:path');
+  const OUTDIR = 'public';
+  fsx.mkdirSync(px.join(OUTDIR, 'assets'), { recursive: true });
+  fsx.copyFileSync('src/snow.js', px.join(OUTDIR, 'assets', 'snow.js'));
+  const walk = (d) => fsx.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(px.join(d, e.name)) : e.name.endsWith('.html') ? [px.join(d, e.name)] : []);
+  for (const f of walk(OUTDIR)) {
+    const h = fsx.readFileSync(f, 'utf8');
+    if (h.includes('/assets/snow.js') || !/<\/body>/i.test(h)) continue;
+    fsx.writeFileSync(f, h.replace(/<\/body>/i, '<script src="/assets/snow.js" defer></script>\n</body>'));
+  }
+}

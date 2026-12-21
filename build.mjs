@@ -257,7 +257,7 @@ console.log(pages.length, 'pages');
   }
   // Allow Zoho SalesIQ in the Content Security Policy.
   const hp = px.join(OUTDIR, '_headers');
-  const ADD = {"script-src": "https://*.zohopublic.uk https://*.zohocdn.com https://*.zoho.uk https://*.zohostatic.com", "style-src": "'unsafe-inline' https://*.zohocdn.com https://*.zohopublic.uk https://*.zoho.uk", "img-src": "https: data: blob:", "connect-src": "https://*.zohopublic.uk https://*.zoho.uk https://*.zohocdn.com wss://*.zohopublic.uk wss://*.zoho.uk", "frame-src": "https://*.zohopublic.uk https://*.zoho.uk", "font-src": "data: https://*.zohocdn.com https://*.zohopublic.uk", "media-src": "'self' https://*.zohocdn.com https://*.zohopublic.uk https://*.zoho.uk"};
+  const ADD = {"script-src": "'unsafe-inline' https://*.zohopublic.uk https://*.zohocdn.com https://*.zoho.uk https://*.zohostatic.com", "style-src": "'unsafe-inline' https://*.zohocdn.com https://*.zohopublic.uk https://*.zoho.uk", "img-src": "https: data: blob:", "connect-src": "https://*.zohopublic.uk https://*.zoho.uk https://*.zohocdn.com wss://*.zohopublic.uk wss://*.zoho.uk", "frame-src": "https://*.zohopublic.uk https://*.zoho.uk", "font-src": "data: https://*.zohocdn.com https://*.zohopublic.uk", "media-src": "'self' https://*.zohocdn.com https://*.zohopublic.uk https://*.zoho.uk"};
   let hdr = fsx.readFileSync(hp, 'utf8');
   hdr = hdr.replace(/Content-Security-Policy: ([^\n]*)/, (m, pol) => {
     const parts = pol.split(';').map((s) => s.trim()).filter(Boolean);

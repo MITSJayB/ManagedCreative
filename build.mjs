@@ -240,3 +240,34 @@ console.log(pages.length, 'pages');
     fsx.writeFileSync(f, h.replace(/<\/body>/i, '<script src="/assets/snow.js" defer></script>\n</body>'));
   }
 }
+
+
+// Live chat with cookie consent: /assets/chat.js shows the cookie banner and loads Zoho SalesIQ after Accept.
+{
+  const fsx = await import('node:fs');
+  const px = await import('node:path');
+  const OUTDIR = 'public';
+  fsx.mkdirSync(px.join(OUTDIR, 'assets'), { recursive: true });
+  fsx.copyFileSync('src/chat.js', px.join(OUTDIR, 'assets', 'chat.js'));
+  const walk = (d) => fsx.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(px.join(d, e.name)) : e.name.endsWith('.html') ? [px.join(d, e.name)] : []);
+  for (const f of walk(OUTDIR)) {
+    const h = fsx.readFileSync(f, 'utf8');
+    if (h.includes('/assets/chat.js') || !/<\/body>/i.test(h)) continue;
+    fsx.writeFileSync(f, h.replace(/<\/body>/i, '<script src="/assets/chat.js" defer></script>\n</body>'));
+  }
+  // Allow Zoho SalesIQ in the Content Security Policy.
+  const hp = px.join(OUTDIR, '_headers');
+  const ADD = {"script-src": "https://*.zohopublic.uk https://*.zohocdn.com https://*.zoho.uk https://*.zohostatic.com", "style-src": "'unsafe-inline' https://*.zohocdn.com https://*.zohopublic.uk https://*.zoho.uk", "img-src": "https: data: blob:", "connect-src": "https://*.zohopublic.uk https://*.zoho.uk https://*.zohocdn.com wss://*.zohopublic.uk wss://*.zoho.uk", "frame-src": "https://*.zohopublic.uk https://*.zoho.uk", "font-src": "data: https://*.zohocdn.com https://*.zohopublic.uk", "media-src": "'self' https://*.zohocdn.com https://*.zohopublic.uk https://*.zoho.uk"};
+  let hdr = fsx.readFileSync(hp, 'utf8');
+  hdr = hdr.replace(/Content-Security-Policy: ([^\n]*)/, (m, pol) => {
+    const parts = pol.split(';').map((s) => s.trim()).filter(Boolean);
+    const map = new Map(parts.map((p) => { const [k, ...v] = p.split(/\s+/); return [k, v]; }));
+    for (const [k, v] of Object.entries(ADD)) {
+      const cur = [...(map.get(k) || (k === 'connect-src' || k === 'media-src' || k === 'frame-src' ? ["'self'"] : map.get('default-src') || ["'self'"]))];
+      for (const t of v.split(' ')) if (!cur.includes(t)) cur.push(t);
+      map.set(k, cur);
+    }
+    return 'Content-Security-Policy: ' + [...map].map(([k, v]) => [k, ...v].join(' ')).join('; ');
+  });
+  fsx.writeFileSync(hp, hdr);
+}
